@@ -1,0 +1,29 @@
+import numpy as np
+import sounddevice as sd
+
+# ============================================================
+# QUESTION 4: Audio generation using equation 2.1
+# f(t) = A1 * sin(2π*f*t) * A2 * e^(wt)
+# Using A1=1, A2=1, w=0 (simple sinusoid)
+# ============================================================
+
+def generate_and_play(freq, Fs=44100, duration=4, A1=1, A2=1, w=0):
+    t = np.linspace(0, duration, int(Fs * duration), endpoint=False)
+    signal = A1 * np.sin(2 * np.pi * freq * t) * A2 * np.exp(w * t)
+    # Normalize to float32 between -1.0 and 1.0
+    signal = signal / np.max(np.abs(signal))
+    signal = signal.astype(np.float32)
+    
+    print(f"Playing {freq} Hz for {duration} seconds...")
+    sd.play(signal, samplerate=Fs)
+    sd.wait()  # Wait until audio finishes
+    print("Done.\n")
+
+# (a) Frequency = 50 Hz
+generate_and_play(freq=50, Fs=44100, duration=4)
+
+# (b) Frequency = 10 Hz
+generate_and_play(freq=10, Fs=44100, duration=4)
+
+# (c) Frequency = 20000 Hz
+generate_and_play(freq=20000, Fs=44100, duration=4)
