@@ -1,0 +1,118 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import simpleaudio as sa
+
+# ============================================================
+# QUESTION 1: F1(t) = sin(2π * 8 * t), Fs = 20 Hz, time = 2s
+# ============================================================
+f1 = 8          # Hz
+Fs = 20         # Sampling frequency
+T = 2           # Duration in seconds
+Ts = 1/Fs       # Sampling period = 0.05 s
+N = Fs * T      # Total samples = 40
+
+print(f"Q1(b): Sampling Period Ts = {Ts} s")
+print(f"Q1(b): Total Number of Samples N = {int(N)}")
+
+# Continuous-time signal (high resolution for plotting)
+t_cont = np.linspace(0, T, 1000)
+F1_cont = np.sin(2 * np.pi * f1 * t_cont)
+
+# Discrete-time signal
+x1 = np.arange(0, T, Ts)           # Time vector (x)
+y1 = np.sin(2 * np.pi * f1 * x1)   # Magnitude vector (y)
+
+# Part (c): Plot
+plt.figure(figsize=(10, 4))
+plt.plot(t_cont, F1_cont, 'b-', label='Continuous F1(t)', linewidth=1.5)
+plt.stem(x1, y1, linefmt='r-', markerfmt='ro', basefmt='k-', label='Discrete F1[n]')
+plt.title('Q1(c): Continuous and Discrete-Time Signal F1(t) = sin(2π×8×t)')
+plt.xlabel('Time (seconds)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# ============================================================
+# QUESTION 2: F2(t) = sin(2π * 3 * t), Fs = 20 Hz, time = 2s
+# ============================================================
+f2 = 3
+Ts2 = 1/Fs      # Same Fs
+N2 = Fs * T
+
+print(f"\nQ2(b): Sampling Period Ts = {Ts2} s")
+print(f"Q2(b): Total Number of Samples N = {int(N2)}")
+
+t_cont2 = np.linspace(0, T, 1000)
+F2_cont = np.sin(2 * np.pi * f2 * t_cont2)
+
+x2 = np.arange(0, T, Ts)
+y2 = np.sin(2 * np.pi * f2 * x2)
+
+# Part (c): Plot
+plt.figure(figsize=(10, 4))
+plt.plot(t_cont2, F2_cont, 'b-', label='Continuous F2(t)', linewidth=1.5)
+plt.stem(x2, y2, linefmt='r-', markerfmt='ro', basefmt='k-', label='Discrete F2[n]')
+plt.title('Q2(c): Continuous and Discrete-Time Signal F2(t) = sin(2π×3×t)')
+plt.xlabel('Time (seconds)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# ============================================================
+# QUESTION 3: Operations on F1 and F2
+# ============================================================
+
+# (a) F3(t) = F1(t) + F2(t)
+F3 = y1 + y2
+plt.figure(figsize=(10, 4))
+plt.plot(x1, F3, 'g-o', label='F3(t) = F1(t) + F2(t)')
+plt.title('Q3(a): F3(t) = F1(t) + F2(t)')
+plt.xlabel('Time (seconds)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# (b) F4(t) = F1(t) × F2(t)
+F4 = y1 * y2
+plt.figure(figsize=(10, 4))
+plt.plot(x1, F4, 'm-o', label='F4(t) = F1(t) × F2(t)')
+plt.title('Q3(b): F4(t) = F1(t) × F2(t)')
+plt.xlabel('Time (seconds)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# ============================================================
+# QUESTION 4: Audio generation using equation 2.1
+# f(t) = A1*sin(2π*f1*t) * A2*e^(wt)
+# Using simpleaudio, A1=1, A2=1, w=0 (pure sinusoid)
+# ============================================================
+def generate_audio(freq, Fs_audio=44100, duration=4, A1=1, A2=1, w=0):
+    t = np.linspace(0, duration, int(Fs_audio * duration), endpoint=False)
+    signal = A1 * np.sin(2 * np.pi * freq * t) * A2 * np.exp(w * t)
+    # Normalize to 16-bit PCM
+    signal_normalized = np.int16(signal / np.max(np.abs(signal)) * 32767)
+    return signal_normalized, Fs_audio
+
+# (a) Frequency = 50 Hz
+sig_a, fs_a = generate_audio(freq=50, Fs_audio=44100, duration=4)
+play_obj = sa.play_buffer(sig_a, 1, 2, fs_a)
+play_obj.wait_done()
+
+# (b) Frequency = 10 Hz
+sig_b, fs_b = generate_audio(freq=10, Fs_audio=44100, duration=4)
+play_obj = sa.play_buffer(sig_b, 1, 2, fs_b)
+play_obj.wait_done()
+
+# (c) Frequency = 20000 Hz
+sig_c, fs_c = generate_audio(freq=20000, Fs_audio=44100, duration=4)
+play_obj = sa.play_buffer(sig_c, 1, 2, fs_c)
+play_obj.wait_done()
